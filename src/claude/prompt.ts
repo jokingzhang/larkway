@@ -174,6 +174,11 @@ export interface RenderPromptInput {
   isNewThread: boolean;
   conventions: PromptConventions;
   /**
+   * Open ID of the first user who opened this Feishu task topic.
+   * Differs from `parsed.senderOpenId` on continuation turns.
+   */
+  flowTriggerOpenId?: string;
+  /**
    * List of peer bots in the same chat.
    * When provided, a `<peer-bots>` block is appended to the prompt so the
    * agent knows which bots it can @ and for what purpose.
@@ -784,6 +789,7 @@ export async function renderPrompt(input: RenderPromptInput): Promise<string> {
       `message_id:       ${parsed.messageId}`,
       `chat_id:          ${parsed.chatId}`,
       `sender:           ${parsed.senderOpenId}`,
+      `flow_trigger_open_id: ${input.flowTriggerOpenId ?? parsed.senderOpenId}`,
       `is_new_thread:    true`,
       `trigger_type:     ${trigger.triggerType}`,
       `mention_type:     ${trigger.mentionType}`,
@@ -861,6 +867,7 @@ export async function renderPrompt(input: RenderPromptInput): Promise<string> {
     `message_id:       ${parsed.messageId}`,
     `chat_id:          ${parsed.chatId}`,
     `sender:           ${parsed.senderOpenId}`,
+    `flow_trigger_open_id: ${input.flowTriggerOpenId ?? parsed.senderOpenId}`,
     `is_new_thread:    false`,
     `trigger_type:     ${trigger.triggerType}`,
     `mention_type:     ${trigger.mentionType}`,

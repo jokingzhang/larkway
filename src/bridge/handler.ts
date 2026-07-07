@@ -1748,6 +1748,7 @@ export class BridgeHandler {
         const prompt = await renderPrompt({
           parsed,
           isNewThread: currentIsNewThread,
+          flowTriggerOpenId: currentExisting?.senderOpenId ?? senderOpenId,
           conventions: {
             worktreePath,
             runtime: conventions.runtime,
@@ -2124,7 +2125,7 @@ export class BridgeHandler {
               botId,
               createdTs: currentExisting.createdTs,
               lastActiveTs: now,
-              senderOpenId,
+              senderOpenId: currentExisting.senderOpenId ?? senderOpenId,
               rootText: currentExisting.rootText,
               chatId: currentExisting.chatId,
             });

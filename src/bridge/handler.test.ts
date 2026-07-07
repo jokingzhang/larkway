@@ -3617,6 +3617,7 @@ describe("handleOne — provisioning decision tree (unified model)", () => {
         ...makeEvent(),
         message_id: threadId,
         thread_id: threadId,
+        sender_id: "ou_first_sender",
         content: JSON.stringify({ text: "先确认 workspace" }),
       }).client as any,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -3638,6 +3639,7 @@ describe("handleOne — provisioning decision tree (unified model)", () => {
         message_id: "om_reply",
         thread_id: "omt_topic",
         root_id: threadId,
+        sender_id: "ou_second_sender",
         content: JSON.stringify({ text: "继续上一轮" }),
       }).client as any,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -3660,6 +3662,8 @@ describe("handleOne — provisioning decision tree (unified model)", () => {
     expect(runOpts[1]?.resumeSessionId).toBe("sess_first");
     expect(runOpts[1]?.prompt).toContain(`topic_session_path:  ${sessionPath}`);
     expect(runOpts[1]?.prompt).toContain("is_new_thread:    false");
+    expect(runOpts[1]?.prompt).toContain("sender:           ou_second_sender");
+    expect(runOpts[1]?.prompt).toContain("flow_trigger_open_id: ou_first_sender");
     expect(firstCard.startArgs[0]).toMatchObject({
       messageId: threadId,
       replyInThread: true,
@@ -3672,6 +3676,7 @@ describe("handleOne — provisioning decision tree (unified model)", () => {
     });
     expect(sessionStore.puts.map((p) => p.threadId)).toEqual([threadId, threadId]);
     expect(sessionStore.records.get(`larkway-devops:${threadId}`)?.sessionId).toBe("sess_second");
+    expect(sessionStore.records.get(`larkway-devops:${threadId}`)?.senderOpenId).toBe("ou_first_sender");
     await expect(import("node:fs/promises").then((fs) => fs.stat(sessionPath))).resolves.toBeTruthy();
     const transcriptMd = await readFile(join(sessionPath, "transcript.md"), "utf8");
     expect((transcriptMd.match(/^## /gm) ?? [])).toHaveLength(2);
